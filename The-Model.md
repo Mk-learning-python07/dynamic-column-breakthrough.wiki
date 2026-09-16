@@ -6,7 +6,7 @@ solver actually integrates, in dimensionless form, with
 
 $$Z = z/L, \quad \tau = t\,v_0/L, \quad P \equiv P/P_0, \quad T \equiv T/T_0, \quad v \equiv v/v_0, \quad x_i = q_i/q_{s,0}$$
 
-### Governing equations
+## Governing equations
 
 **Component 1, gas phase**
 
@@ -31,13 +31,13 @@ $$\frac{\partial T_w}{\partial\tau}=\pi_1\frac{\partial^2 T_w}{\partial Z^2}+\pi
 
 **Mass transfer (linear driving force)**
 
-$$\frac{\partial x_i}{\partial\tau}=K_i\frac{L}{v_0}\left(x_i^{*}-x_i\right)$$
+$$\frac{\partial x_i}{\partial\tau}=K_i\frac{L}{v_0}\left(x_i^{\ast}-x_i\right)$$
 
 **Momentum (Ergun)**
 
 $$A\,v+B\,v\left|v\right|=-\frac{\partial P}{\partial Z}$$
 
-### Dimensionless groups
+## Dimensionless groups
 
 Every group is formed from the run's own inputs and reported per run in the
 **Computed Params** tab. $\Lambda$ is the shared volumetric heat capacity of the
@@ -64,7 +64,7 @@ are on a molar basis** ($C_{p,gas}$, $C_{p,ads}$ in J/mol·K); a mass-basis valu
 entered by mistake will be rejected or will give obviously wrong thermal
 behaviour.
 
-### Momentum balance
+## Momentum balance
 
 Ergun by default — viscous (Blake–Kozeny) plus inertial (Burke–Plummer). The
 inertial term can be switched off to give pure Darcy, $v = -A^{-1}\partial P/\partial Z$.
@@ -74,7 +74,7 @@ inequality constraints and runs about 3.4× faster, and for conditions where the
 inertial term is genuinely negligible the two agree to solver tolerance. Run
 Darcy first, compare, and switch to Ergun when the flow warrants it.
 
-### Numerics
+## Numerics
 
 - **Discretisation:** finite volume, $N$ cells, WENO reconstruction at cell faces.
 - **System:** $6N$ coupled ODEs.

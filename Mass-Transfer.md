@@ -1,11 +1,9 @@
 # Mass transfer
 
-### Mass transfer
-
 Linear driving force throughout, with the overall coefficient built from
 resistances in series (Glueckauf approximation):
 
-$$\frac{1}{K}=\underbrace{\frac{R_p}{3k_f}\frac{q^{*}}{c}}_{\text{film}}+\underbrace{\frac{R_p^2}{15\varepsilon_p D_p}\frac{q^{*}}{c}}_{\text{macropore}}+\underbrace{\frac{r_c^2}{15D_c}}_{\text{micropore}}$$
+$$\frac{1}{K}=\underbrace{\frac{R_p}{3k_f}\frac{q^{\ast}}{c}}_{\text{film}}+\underbrace{\frac{R_p^2}{15\varepsilon_p D_p}\frac{q^{\ast}}{c}}_{\text{macropore}}+\underbrace{\frac{r_c^2}{15D_c}}_{\text{micropore}}$$
 
 Five modes are selectable:
 
