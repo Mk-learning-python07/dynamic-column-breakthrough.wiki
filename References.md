@@ -47,7 +47,7 @@ Bug reports and questions: please open an
 
 ## How to cite
 
-> Anand, M. (2026). *Dynamic Column Breakthrough Simulator* (version 2026.09v1)
+> Anand, M. (2026). *Dynamic Column Breakthrough Simulator* (version 2026.09v2)
 > [computer software]. https://github.com/Mk-learning-python07/dynamic-column-breakthrough
 
 Please also cite the underlying sources for whichever preset and theory your

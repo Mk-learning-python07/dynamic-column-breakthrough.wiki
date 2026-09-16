@@ -9,7 +9,7 @@ covers downloading and running it; everything else is here.
 | Page | What is in it |
 |---|---|
 | **[Using the App](Using-the-App)** | Quick start, every tab, saving cases, exporting reports, overlaying your own data |
-| **[Troubleshooting](Troubleshooting)** | Windows SmartScreen, antivirus, icon cache, verifying your download, startup failures |
+| **[Troubleshooting](Troubleshooting)** | Windows SmartScreen and antivirus, Linux extraction and glibc, verifying your download, startup failures, where the log is |
 
 ## The science
 
