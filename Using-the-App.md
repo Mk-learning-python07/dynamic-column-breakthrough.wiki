@@ -24,30 +24,30 @@ control in the sidebar.
 outlet molar flow, column temperature profiles at three fixed axial positions (25 / 50 / 75 % of
 the bed) plus an optional custom probe, outlet
 pressure, outlet velocity, adsorbed loading in the last cell, and wall
-temperature. Every chart plots against real time or dimensionless $\tau$.
+temperature. Every chart plots against real time or dimensionless $`\tau`$.
 
 **Mass Balance.** Three blocks, in order of importance.
 
 - **Reference** — the run and the equilibrium state it is judged against:
   mode, mixing rule, mass-transfer model, the integrator used,
-  adsorbent mass, final bed temperature, $q_i^{\ast}$ at feed conditions and the
-  equilibrium breakthrough times $t_{bt,i}$.
+  adsorbent mass, final bed temperature, $`q_i^{\ast}`$ at feed conditions and the
+  equilibrium breakthrough times $`t_{bt,i}`$.
 - **Loading, one card per component (the result).** Moles accumulated in the
   bed divided by the mass of adsorbent, against the mixture equilibrium
   loading at feed conditions. This is the comparison that says whether the run
   reproduced the isotherm. It is a completeness measure, not an error: large on
-  a short run, and the fix is a longer $t_{run}$. Two targets
-  are given — isothermal at $T_{feed}$ and at the bed's actual final
+  a short run, and the fix is a longer $`t_{run}`$. Two targets
+  are given — isothermal at $`T_{feed}`$ and at the bed's actual final
   temperature — because they part company once wall heat loss has moved the bed
   off feed temperature. Below 5 % the bed reached equilibrium; 5–20 % it is still
   approaching; above 20 % the run ended well short.
 - **Mole conservation (supporting check).** One compact table for both
-  components: $n_{in}$, $n_{out}$, $n_{in}-n_{out}$, the bed inventory change
-  $n_{acc}$ (adsorbed phase plus interparticle gas $\varepsilon c$), and the
-  closure $|n_{in}-n_{out}-n_{acc}|/n_{ref}$. For Component 1, which the bed
-  retains, $n_{ref}=|n_{acc}|$. Component 2 is the balance gas: it passes
-  through at many times its bed inventory with $n_{acc}\to0$, so
-  $n_{ref}=n_{in}$. It is collapsed by default and
+  components: $`n_{in}`$, $`n_{out}`$, $`n_{in}-n_{out}`$, the bed inventory change
+  $`n_{acc}`$ (adsorbed phase plus interparticle gas $`\varepsilon c`$), and the
+  closure $`|n_{in}-n_{out}-n_{acc}|/n_{ref}`$. For Component 1, which the bed
+  retains, $`n_{ref}=|n_{acc}|`$. Component 2 is the balance gas: it passes
+  through at many times its bed inventory with $`n_{acc}\to0`$, so
+  $`n_{ref}=n_{in}`$. It is collapsed by default and
   opens itself when either component reaches 5 %. Below 5 %, conserved;
   5–10 %, marginal — confirm the result against the loading check before using
   it; above 10 %, outside the expected envelope — save the case and report it.
@@ -57,11 +57,11 @@ temperature. Every chart plots against real time or dimensionless $\tau$.
 
 **Computed Params.** Every dimensionless group, the feed-condition diffusivities,
 Péclet numbers, minimum fluidisation velocity and Archimedes number, the
-equilibrium factor $\beta$, equilibrium loadings, and the equilibrium
-breakthrough times $t_{bt,i}$ — the stoichiometric
+equilibrium factor $`\beta`$, equilibrium loadings, and the equilibrium
+breakthrough times $`t_{bt,i}`$ — the stoichiometric
 time of local-equilibrium theory, which assumes infinitely fast mass transfer
 and no dispersion. Dispersion and mass-transfer resistance spread the simulated
-front either side of it; $t_{bt,i}$ locates the front's centre of mass, not its
+front either side of it; $`t_{bt,i}`$ locates the front's centre of mass, not its
 first appearance.
 
 **Raw Data.** The full time series, copyable and exportable.
@@ -96,39 +96,41 @@ named `T1`…`T4` are supported and paired in order with the four simulated axia
 temperature traces.
 
 Supply the outlet flow column as well as the mole fraction. It is not optional
-decoration: the composite retention time integrates $Q(t)y(t)$, so without it no
-$q^{\ast}$ is reported at all — a constant outlet flow is not a safe
+decoration: the composite retention time integrates $`Q(t)y(t)`$, so without it no
+$`q^{\ast}`$ is reported at all — a constant outlet flow is not a safe
 assumption. The app says so at upload.
 
 Once uploaded, the points overlay on the corresponding charts and an
-**Experimental Validation** tab appears with RMSE, MAE and $R^2$ against your
+**Experimental Validation** tab appears with RMSE, MAE and $`R^2`$ against your
 measurements. **Clear Validation Data** removes the overlay.
 
 ### Equilibrium loading from the measured run
 
 The same tab closes the mass balance on your uploaded trace to get
-$q^{\ast}$ directly from the measured flows and compositions — no isotherm, no
+$`q^{\ast}`$ directly from the measured flows and compositions — no isotherm, no
 simulation (Wilkins, Sawada & Rajendran 2022):
 
-$$q^{\ast}_{i,ads}=\frac{Py_{i,in}}{RT}\frac{Q_{in}}{m_{ads}}\left[\bar{t}_{comp,ads}-\bar{t}_{blank,ads}+\bar{t}_{pync}\right]$$
+```math
+q^{\ast}_{i,ads}=\frac{Py_{i,in}}{RT}\frac{Q_{in}}{m_{ads}}\left[\bar{t}_{comp,ads}-\bar{t}_{blank,ads}+\bar{t}_{pync}\right]
+```
 
 with the composite retention time integrated from your own effluent trace,
-$\bar{t}_{comp,ads}=\int_0^{t_\infty}\left(1-Q(t)y_i(t)/Q_{in}y_{i,in}\right)\mathrm{d}t$,
+$`\bar{t}_{comp,ads}=\int_0^{t_\infty}\left(1-Q(t)y_i(t)/Q_{in}y_{i,in}\right)\mathrm{d}t`$,
 and the desorption forms of both used automatically when the operating mode is
 desorption.
 
 Two numbers are not in the CSV and you supply them: the **blank-column retention
-time** $\bar{t}_{blank}$, which cannot be recovered from this file and has to be
-measured on a blank run, and the **skeletal density** $\rho_{sk}$, pre-filled as
-$\rho_s/(1-\varepsilon_p)$ and overwritable with a helium-pycnometry value. The
-pycnometric correction $\bar{t}_{pync}=m_{ads}/(\rho_{sk}Q_{in})$ is computed
+time** $`\bar{t}_{blank}`$, which cannot be recovered from this file and has to be
+measured on a blank run, and the **skeletal density** $`\rho_{sk}`$, pre-filled as
+$`\rho_s/(1-\varepsilon_p)`$ and overwritable with a helium-pycnometry value. The
+pycnometric correction $`\bar{t}_{pync}=m_{ads}/(\rho_{sk}Q_{in})`$ is computed
 for you.
 
 The result is reported against **IAST evaluated on your fitted pure-component
-isotherms** at the same $P$, $T$ and feed composition. Neither number depends on
+isotherms** at the same $`P`$, $`T`$ and feed composition. Neither number depends on
 the column model or the solver, so the difference between them
 measures the isotherm fit and nothing else. Three conditions that bias the result are flagged
 rather than left implicit: a missing flow column, a record that ends before the
-effluent returns to the feed value (the integral is truncated, so $q^{\ast}$ is
+effluent returns to the feed value (the integral is truncated, so $`q^{\ast}`$ is
 an underestimate), and a blank time left at zero (the answer is an upper bound,
 not a result).

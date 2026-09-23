@@ -11,7 +11,7 @@
 
 For the first three presets, bed and particle properties come directly from the
 cited paper. **Mg-MOF-74 and UTSA-16 ship with published isotherm parameters
-only** — no published source for their $\rho_s$, $C_{p,s}$ or particle
+only** — no published source for their $`\rho_s`$, $`C_{p,s}`$ or particle
 properties has been confirmed, so selecting them leaves those fields at whatever
 was last active, and the app says so in the citation box. Check the Thermal &
 Transport and Column Geometry fields against your own material before relying on

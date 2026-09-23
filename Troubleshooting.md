@@ -77,7 +77,7 @@ The run is correct, the window is too long. A weakly adsorbing bed saturates far
 sooner than a strong one: Activated Carbon at 0.24 bar CO₂ reaches equilibrium
 breakthrough in about 30 s against Zeolite 13X's 150 s, so the 12000 s default
 squeezes the whole front into the first fraction of a percent of the axis. The
-suggestion under $t_{run}$ gives the range worth using, and now also warns when
+suggestion under $`t_{run}`$ gives the range worth using, and now also warns when
 the value is more than 100× the equilibrium breakthrough time.
 
 **"This run was finished by the FALLBACK solver."**
@@ -86,7 +86,7 @@ Not a fault; read the mass balance before using the result. Every run starts on
 non-negativity constraints and the one every validated case was produced with.
 If CVODE does not converge, the same right-hand side is passed to **SciPy
 LSODA**, then **SciPy BDF**. LSODA goes first because BDF cannot clear the inlet
-pressure transient at $t=0$ on this system. The fallbacks are unconstrained, so
+pressure transient at $`t=0`$ on this system. The fallbacks are unconstrained, so
 a state may dip slightly negative where CVODE would have rejected the step.
 
 Each fallback chooses its own steps and reports at them; nothing is interpolated
