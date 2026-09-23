@@ -10,17 +10,22 @@ Five modes are selectable:
 | Mode | What it uses |
 |---|---|
 | **Macropore** | Macropore diffusion alone, optionally with Knudsen via the Bosanquet equation |
-| **Film** | External film alone, $k_f$ from Wakao & Funazkri (1979) |
+| **Film** | External film alone, $k_f$ from Wakao & Funazkri (1978) |
 | **Micropore** | Intracrystalline diffusion alone, $D_c$ entered per component |
 | **Combined** | Any mix of film / macropore(+Knudsen) / micropore, ticked individually |
 | **Constant k** | An already-fitted LDF constant entered directly, bypassing every diffusivity estimate |
 
-Molecular diffusivity is estimated by the Fuller correlation from the two gases
-selected, and previewed live in the sidebar. A **Reality Check** panel compares
+The crystal radius $r_c$ is a property of the adsorbent, not of the gas, so a
+single value applies to both components; only the micropore diffusivity $D_c$ is
+entered per component.
+
+The Reynolds number in the Wakao & Funazkri correlation — as in every packed-bed
+correlation in Ruthven Ch. 7 — is built on the **superficial** velocity,
+$Re=\rho\,(\varepsilon v_0)\,d_p/\mu$. The correlation is stated for
+$3<Re<10^4$; outside that range the film coefficient is an extrapolation.
+
+Molecular diffusivity is estimated by the Fuller–Schettler–Giddings correlation
+from the two gases selected, and previewed live in the sidebar. A **Reality Check** panel compares
 your $h_{in}$, $h_{out}$ and $k_z$ against three published correlations (Leva &
 Grummer 1948; Yagi & Kunii 1957; a Sieder–Tate-style external correlation) so
 fitted heat-transfer coefficients can be sanity-checked.
-
----
-
-**Wiki:** [Home](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki) · [The Model](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/The-Model) · [Isotherm Models](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Isotherm-Models) · [Mass Transfer](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Mass-Transfer) · [Adsorbent Presets](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Adsorbent-Presets) · [Using the App](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Using-the-App) · [Limitations](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Limitations) · [Privacy & Security](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Privacy-and-Security) · [Troubleshooting](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Troubleshooting)

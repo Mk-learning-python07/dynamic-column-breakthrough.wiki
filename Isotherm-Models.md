@@ -1,11 +1,11 @@
 # Isotherm models and mixture equilibrium
 
-Eleven pure-component models, assignable independently to each component. The
+Thirteen pure-component models, assignable independently to each component. The
 equations below are as implemented, not textbook restatements.
 
 Two quantities matter for every model: the loading $q(P,T)$, and the **reduced
 spreading pressure** $\psi(P,T)=\int_0^P \frac{q}{P'}\,\mathrm{d}P'$, which is
-what IAST actually solves with. Both are listed because a model with no
+what IAST solves with. Both are listed because a model with no
 closed-form $\psi$ costs more to run.
 
 | Model | Loading $q$ [mol/kg] | Reduced spreading pressure $\psi$ |
@@ -13,6 +13,8 @@ closed-form $\psi$ costs more to run.
 | **Linear (Henry)** | $HP$ | $HP$ |
 | **Langmuir, single-site (SSL)** | $\dfrac{q_s bP}{1+bP}$ | $q_s\ln(1+bP)$ |
 | **Dual-Site Langmuir (DSL)** | $\dfrac{q_{s,b} bP}{1+bP}+\dfrac{q_{s,d} dP}{1+dP}$ | $q_{s,b}\ln(1+bP)+q_{s,d}\ln(1+dP)$ |
+| **Dual-Site Langmuir-Freundlich (DSLF)** | $\dfrac{q_{s,b} bP^{n_b}}{1+bP^{n_b}}+\dfrac{q_{s,d} dP^{n_d}}{1+dP^{n_d}}$ | $\dfrac{q_{s,b}}{n_b}\ln\left(1+bP^{n_b}\right)+\dfrac{q_{s,d}}{n_d}\ln\left(1+dP^{n_d}\right)$ |
+| **Dual-Site BET (DSBET)** | $\dfrac{q_b^{sat} b_S P}{(1-b_LP)(1-b_LP+b_SP)}+\dfrac{q_d^{sat} d_S P}{(1-d_LP)(1-d_LP+d_SP)}$ | $q_b^{sat}\ln\dfrac{1-b_LP+b_SP}{1-b_LP}+q_d^{sat}\ln\dfrac{1-d_LP+d_SP}{1-d_LP}$ |
 | **Toth** | $\dfrac{q_s bP}{\left[1+(bP)^t\right]^{1/t}}$ | no closed form — integrated numerically |
 | **Sips / Hill (SSLF)** | $\dfrac{q_s bP^n}{1+bP^n}$ | $\dfrac{q_s}{n}\ln(1+bP^n)$ |
 | **Freundlich** | $kP^n$ | $\dfrac{k}{n}P^n$ |
@@ -30,11 +32,27 @@ $x=P/P_{sat}$ for BET, with $P_{sat}$ entered per component.
 weakly held species far from saturation, and it is what makes IAST degenerate
 gracefully rather than fail.
 
-**Toth** is the one model with no analytic spreading pressure. $\psi$ is
-obtained by Simpson's rule over 40 intervals from $10^{-9}$ to $P$, with the
-integrand evaluated as $q/P$ and its $P\to0$ limit taken as $q_s b$. This is
-exact enough that the IAST consistency check passes, but a Toth/Toth pair is the
-slowest combination the solver has to handle.
+**Toth** is the one model with no analytic spreading pressure, so $\psi$ is
+quadratured. The integrand $q/P'$ is finite at $P'=0$ (it tends to $q_sb$) but
+falls by more than an order of magnitude across the first few percent of the
+interval once $bP$ is large, so a uniform grid spends nearly every panel where
+the integrand is flat and nearly none where it moves. Substituting
+$P'=P\mathrm{e}^{-x}$ makes the grid geometric in $P'$ and puts the panels where
+the variation is:
+
+$$\psi=\int_0^X q\!\left(P\mathrm{e}^{-x}\right)\mathrm{d}x\;+\;q\!\left(P\mathrm{e}^{-X}\right)$$
+
+evaluated by Simpson's rule over 80 panels, with $X$ set to clear the saturation
+knee $\ln(bP)$ by about 14 e-folds. The trailing term is the analytic Henry-law
+tail: beyond $x=X$ the loading is linear in pressure, so what is left of the
+integral is $q$ at that point. Checked against adaptive quadrature, the
+worst relative error is about $10^{-6}$ over $t\in[0.35,0.9]$, $b\in[10^{-6},5]$
+and $P$ up to 5 bar.
+
+The uniform-grid scheme used before `2026.09v3` was 1 % wrong at 1 bar and 2.5 %
+at 2 bar, and because IAST equates spreading pressures that error propagated
+into every mixture loading involving Toth — the Activated Carbon preset among
+them. A Toth/Toth pair remains the slowest combination the solver handles.
 
 **Anti-Langmuir** rises with loading rather than saturating, so it diverges as
 $bP\to1$. Both $q$ and $\psi$ are forced to zero for $bP\ge1$ rather than
@@ -48,6 +66,20 @@ denominator collapses, $q$ and $\psi$ are set to zero by the same kind of guard.
 twice the site capacity. This matters because saturation capacity is what
 decides whether IAST is bypassed.
 
+**Dual-Site Langmuir-Freundlich (DSLF)** puts an independent heterogeneity
+exponent on each site. It reduces exactly to DSL at $n_b=n_d=1$, which is the
+quickest way to check a parameter set has been entered correctly.
+
+**Dual-Site BET (DSBET)** gives each site a monolayer constant $b_S$ and a
+multilayer constant $b_L$, so one model spans type-1, type-2 and type-3 shapes.
+It reduces exactly to DSL when $b_L,d_L\to0$. It is intended for systems where a
+rectangular type-1 component coadsorbs with a type-2 or type-3 one — CO₂ with
+H₂O on an amine-functionalised sorbent is the case it was derived for. Both
+$\psi$ terms are closed-form, so DSBET costs IAST no more than the Langmuir
+forms. Each site requires $b_LP<1$; above that $q$ and $\psi$ are guarded to
+zero as for Anti-Langmuir. Source: Wilkins et al. (2025), listed in
+[References](References).
+
 ## Temperature dependence
 
 Every affinity constant is corrected by van 't Hoff:
@@ -55,8 +87,23 @@ Every affinity constant is corrected by van 't Hoff:
 $$b(T) = b_0\exp\left(-\frac{\Delta H}{RT}\right)$$
 
 $\Delta H$ is negative for physisorption, so affinity falls as temperature
-rises. Heat of adsorption can be a fixed value per component, or computed from
-the isotherm itself.
+rises. On a concentration basis (`concM3`, `concL`) the app divides by
+$(RT)^n$, which adds $nRT$ to the temperature dependence, so the constant
+entered there is the internal energy: the field is labelled $\Delta U$, and
+$\Delta H=\Delta U-nRT$.
+
+Heat of adsorption per component is one of:
+
+| Mode | Available for | What it uses |
+|---|---|---|
+| **Constant** | every model | one value you enter |
+| **Linear in $q^{\ast}$** | every model | $\Delta H = m\,q^{\ast} + c$ |
+| **From isotherm** | DSL, DSLF, DSBET | DSL and DSLF: occupancy-weighted blend of the two site energies. DSBET: the exact isosteric enthalpy from its own $q(P,T)$ by Clausius–Clapeyron, $\Delta H = RT^2\,(\partial q/\partial T)_P\,/\,[P\,(\partial q/\partial P)_T]$, which carries the multilayer constants as well |
+
+The blend is correct only if the site energies are calorimetric; parameters
+fitted to loading alone carry no heat information, so prefer a measured value.
+A case saved with *From isotherm* and reloaded onto a single-site model is
+switched to a mode that model supports.
 
 **Units of $b_0$ follow the basis you select**, and the conversion depends on
 the exponent $n$ of the model:
@@ -79,7 +126,7 @@ Used to decide whether IAST can be bypassed:
 
 | Model | $q_{sat}$ |
 |---|---|
-| DSL | $q_{s,b}+q_{s,d}$ |
+| DSL, DSLF, DSBET | $q_{s,b}+q_{s,d}$ |
 | Type V | $q_s+q_{s,H}$ |
 | Quadratic | $2q_s$ |
 | SSL, Toth, Anti-Langmuir, SSLF, BET, SIPSH | $q_s$ |
@@ -90,15 +137,21 @@ bypassed and the run reduces to single-component behaviour.
 
 ## Mixture equilibrium
 
-- **IAST** (Myers & Prausnitz) by default. Works with any of the eleven models
+- **IAST** (Myers & Prausnitz) by default. Works with any of the thirteen models
   and is solved by a vectorised reduced-spreading-pressure iteration.
 - **Extended-Langmuir competitive** mixing, available for SSL and DSL only.
-  Non-iterative and faster, but it can differ noticeably from IAST for the
-  weaker-adsorbing component, particularly when the two isotherm shapes differ.
+  Non-iterative, and it can differ noticeably from IAST for the weaker-adsorbing
+  component, particularly when the two isotherm shapes differ.
 
 IAST is bypassed automatically when either component's saturation capacity is
 effectively zero.
 
----
+## Consistency check
 
-**Wiki:** [Home](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki) · [The Model](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/The-Model) · [Isotherm Models](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Isotherm-Models) · [Mass Transfer](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Mass-Transfer) · [Adsorbent Presets](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Adsorbent-Presets) · [Using the App](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Using-the-App) · [Limitations](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Limitations) · [Privacy & Security](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Privacy-and-Security) · [Troubleshooting](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Troubleshooting)
+Every model's $\psi$ must differentiate back to its own $q$ — the Gibbs
+adsorption isotherm, $\mathrm{d}\psi/\mathrm{d}P=q/P$. Because IAST equates
+spreading pressures, a $\psi$ inconsistent with its $q$ silently biases every
+mixture loading without any obvious symptom. `python bt_engine.py --verify`
+asserts this for all thirteen models at three pressures: the twelve closed-form
+models agree to about $10^{-11}$, and Toth to $10^{-6}$, limited by its
+quadrature.

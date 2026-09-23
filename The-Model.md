@@ -2,7 +2,7 @@
 
 The balances follow Ruthven (1984); the dynamic-column-breakthrough framing
 follows Wilkins, Rajendran & Farooq (2021). The equations below are what the
-solver actually integrates, in dimensionless form, with
+solver integrates, in dimensionless form, with
 
 $$Z = z/L, \quad \tau = t\,v_0/L, \quad P \equiv P/P_0, \quad T \equiv T/T_0, \quad v \equiv v/v_0, \quad x_i = q_i/q_{s,0}$$
 
@@ -48,7 +48,7 @@ $$\Lambda=\rho_s C_{p,s}+\rho_s C_{p,ads}\,q_{s,0}\left(x_1+x_2\right)$$
 | Group | Definition | Meaning |
 |---|---|---|
 | $\psi$ | $\dfrac{R T_0\rho_s q_{s,0}}{P_0}\dfrac{1-\varepsilon}{\varepsilon}$ | Adsorbed-phase coupling: converts solid uptake into the equivalent gas-phase mole change |
-| $Pe_a$ | $\dfrac{v_0 L}{D_L}$, $D_L=0.7D_m+0.5v_0 d_p$ | Axial mass Péclet number; strength of the dispersion term, evaluated per cell |
+| $Pe_a$ | $\dfrac{v_0 L}{D_L}$, $D_L=\gamma_1 D_m+\tfrac{1}{2}d_p v_0$ | Axial mass Péclet number; strength of the dispersion term, evaluated per cell. $\gamma_1$ depends on the selected correlation — see below |
 | $Pe_h$ | $\dfrac{\varepsilon v_0 L C_{p,gas}}{k_z}\dfrac{P}{T}$ | Axial thermal Péclet number, used in the inlet half-cell temperature boundary condition |
 | $\omega_1$ | $\dfrac{k_z}{(1-\varepsilon)v_0 L\,\Lambda}$ | Axial conduction through the bed |
 | $\omega_2$ | $\dfrac{C_{p,gas}P_0}{R T_0}\dfrac{\varepsilon}{1-\varepsilon}\dfrac{1}{\Lambda}$ | Compression and convective enthalpy carried by the flowing gas |
@@ -60,19 +60,47 @@ $$\Lambda=\rho_s C_{p,s}+\rho_s C_{p,ads}\,q_{s,0}\left(x_1+x_2\right)$$
 | $\pi_3$ | $\dfrac{2r_{out}h_{out}L}{(r_{out}^2-r_{in}^2)\rho_w C_{p,w}v_0}$ | Wall-to-ambient loss; with $\pi_2$ this sets the thermal time constant |
 
 Gas heat capacities use Shomate polynomials per species. **All heat capacities
-are on a molar basis** ($C_{p,gas}$, $C_{p,ads}$ in J/mol·K); a mass-basis value
-entered by mistake will be rejected or will give obviously wrong thermal
-behaviour.
+are on a molar basis** ($C_{p,gas}$, $C_{p,ads}$ in J/mol·K). A mass-basis value
+entered in these fields gives a wrong thermal response.
+
+## Axial dispersion
+
+Every available correlation has the same form,
+$D_L=\gamma_1 D_m+\tfrac{1}{2}d_p v_0$, and differs only in $\gamma_1$. The
+correlations are listed under **Thermal & Transport**, each evaluated at the
+current operating point, and selected by clicking one.
+
+| Correlation | $\gamma_1$ | When it applies |
+|---|---|---|
+| **Wakao, Eq. 7.11** *(default)* | $20/\varepsilon$ | Porous particle carrying a strongly favourable isotherm. Ruthven is explicit that dispersion here is far larger than the nonporous correlations give |
+| Edwards–Richardson, Eq. 7.9 | resolves $1/Pe'$ directly | Intermediate $Re_p$, where Eq. 7.6 under-predicts dispersion |
+| Wicke, Eq. 7.8 | $0.45+0.55\varepsilon$ | Voidage-corrected form of Eq. 7.6 |
+| Ruthven basic, Eq. 7.6 | $0.70$ | The book's basic correlation; a lower bound for a porous, strongly adsorbing system |
+
+Wakao is the default because every bundled preset is a porous particle with a
+strongly favourable isotherm in laminar flow, which is the regime
+Eq. 7.11 was derived for. At typical conditions it gives $D_L$ about 2.6 times
+Eq. 7.6, so the front is correspondingly broader.
+
+**Cases saved before `2026.09v3` are pinned to Eq. 7.6 on load** — that was the
+only correlation available then — and the app says so in the Logs tab, so an old
+case reproduces its original numbers instead of silently changing correlation.
+Switch it to Wakao deliberately, on a case you are prepared to re-fit.
+
+One caveat the book attaches to the eddy term rather than to $\gamma_1$: by
+Eq. 7.10, below $R_p<0.15$ cm the limiting Péclet number is particle-size
+dependent rather than 2.0, so $\gamma_2=0.5$ is itself outside its stated range
+for millimetre pellets.
 
 ## Momentum balance
 
 Ergun by default — viscous (Blake–Kozeny) plus inertial (Burke–Plummer). The
 inertial term can be switched off to give pure Darcy, $v = -A^{-1}\partial P/\partial Z$.
 
-Darcy is not merely a simplification here: it removes the need for solver
-inequality constraints and runs about 3.4× faster, and for conditions where the
-inertial term is genuinely negligible the two agree to solver tolerance. Run
-Darcy first, compare, and switch to Ergun when the flow warrants it.
+**Ergun is the default.** Darcy is appropriate where $Re_p$ (Computed Params)
+is small; when you use it, compare against Ergun before trusting the result.
+Where the inertial term is negligible the two should agree closely, and
+where they do not, that disagreement is the answer.
 
 ## Numerics
 
@@ -84,22 +112,25 @@ Darcy first, compare, and switch to Ergun when the flow warrants it.
 - **Limits enforced by the backend:** $N_{grid} \in [5, 100]$,
   $t_{run} \in [1, 10^6]$ s, two concurrent solves, 900 s wall-clock cap per solve.
 
-Grid resolution is a genuine trade-off: coarse grids smear the front, fine grids
-cost time. Start at the default $N=30$ and refine until the breakthrough time
-stops moving.
+The finite-volume scheme is conservative: what leaves one cell enters the next,
+so moles are conserved at any cell count, and the mole-conservation check
+measures the time integration rather than the discretisation. The default is
+$N=30$.
 
 ## How results are checked
 
-The engine ships with a self-test covering 97 checks — isotherm limiting
+The engine ships with a self-test covering 120 checks — isotherm limiting
 behaviour, IAST consistency, heat-of-adsorption signs, dimensionless group
-formation, mass and energy closure, enumeration integrity. All 97 pass for the
+formation, mass and energy closure, enumeration integrity. All 120 pass for the
 published build.
 
-Beyond that, the default Zeolite 13X case reproduces the validated experiment of
-Wilkins & Rajendran (2019), and the mass balance is reported against two
-independent references on every run so a silently wrong answer has to defeat
-both.
+Beyond that, every run reports two checks. The loading the bed accumulated is set
+against the mixture equilibrium loading the isotherm gives at feed conditions,
+and, separately, the integrated inlet-minus-outlet flow is set against the
+change in bed inventory, per component. A discretisation or integration mistake
+has to move both by the same amount to go unnoticed. It is a consistency check
+on the numerics, not a check that the model is right for your system.
 
----
-
-**Wiki:** [Home](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki) · [The Model](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/The-Model) · [Isotherm Models](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Isotherm-Models) · [Mass Transfer](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Mass-Transfer) · [Adsorbent Presets](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Adsorbent-Presets) · [Using the App](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Using-the-App) · [Limitations](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Limitations) · [Privacy & Security](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Privacy-and-Security) · [Troubleshooting](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/wiki/Troubleshooting)
+The default Zeolite 13X case uses the isotherm parameters measured by Wilkins &
+Rajendran (2019). To compare a run against a measurement, load the data through
+**Experimental Validation**; the app reports RMSE, MAE and R².
