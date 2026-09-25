@@ -57,7 +57,7 @@ A\,v+B\,v\left|v\right|=-\frac{\partial P}{\partial Z}
 ## Dimensionless groups
 
 Every group is formed from the run's own inputs and reported per run in the
-**Computed Params** tab. $`\Lambda`$ is the shared volumetric heat capacity of the
+**Computed params** tab. $`\Lambda`$ is the shared volumetric heat capacity of the
 column energy balance:
 
 ```math
@@ -68,7 +68,7 @@ column energy balance:
 |---|---|---|
 | $`\psi`$ | $`\dfrac{R T_0\rho_s q_{s,0}}{P_0}\dfrac{1-\varepsilon}{\varepsilon}`$ | Adsorbed-phase coupling: converts solid uptake into the equivalent gas-phase mole change |
 | $`Pe_a`$ | $`\dfrac{v_0 L}{D_L}`$, $`D_L=\gamma_1 D_m+\tfrac{1}{2}d_p v_0`$ | Axial mass Péclet number; strength of the dispersion term, evaluated per cell. $`\gamma_1`$ depends on the selected correlation — see below |
-| $`Pe_h`$ | $`\dfrac{\varepsilon v_0 L C_{p,gas}}{k_z}\dfrac{P}{T}`$ | Axial thermal Péclet number, used in the inlet half-cell temperature boundary condition |
+| $`Pe_h`$ | $`\dfrac{\varepsilon v_0 L\,\rho_g C_{p,gas}}{k_z}`$, $`\rho_g=\dfrac{P}{RT}`$ | Axial thermal Péclet number, evaluated at the local pressure and temperature; used in the inlet half-cell temperature boundary condition |
 | $`\omega_1`$ | $`\dfrac{k_z}{(1-\varepsilon)v_0 L\,\Lambda}`$ | Axial conduction through the bed |
 | $`\omega_2`$ | $`\dfrac{C_{p,gas}P_0}{R T_0}\dfrac{\varepsilon}{1-\varepsilon}\dfrac{1}{\Lambda}`$ | Compression and convective enthalpy carried by the flowing gas |
 | $`\omega_3`$ | $`\dfrac{C_{p,ads}q_{s,0}\rho_s}{\Lambda}`$ | Sensible heat of the adsorbed phase as loading changes |
@@ -95,6 +95,7 @@ current operating point, and selected by clicking one.
 | Wakao, Ruthven Eq. 7.11 | $`20/\varepsilon`$ | Porous particle carrying a strongly favourable isotherm. Ruthven is explicit that dispersion here is far larger than the nonporous correlations give |
 | Edwards–Richardson, Ruthven Eq. 7.9 | resolves $`1/Pe'`$ directly | Intermediate $`Re_p`$, where Ruthven Eq. 7.6 under-predicts dispersion |
 | Wicke, Ruthven Eq. 7.8 | $`0.45+0.55\varepsilon`$ | Voidage-corrected form of Ruthven Eq. 7.6 |
+| Custom $`D_L`$ | — | Your own value in m²/s, e.g. fitted to a tracer pulse, held constant along the bed; prefilled with the selected correlation's value |
 
 Ruthven's basic correlation is the default. Wakao (Ruthven Eq. 7.11) is derived
 for a porous particle with a strongly favourable isotherm in laminar flow, the
@@ -116,14 +117,19 @@ for millimetre pellets.
 Ergun by default — viscous (Blake–Kozeny) plus inertial (Burke–Plummer). The
 inertial term can be switched off to give pure Darcy, $`v = -A^{-1}\partial P/\partial Z`$.
 
-**Ergun is the default.** Darcy is appropriate where $`Re_p`$ (Computed Params)
+**Ergun is the default.** Darcy is appropriate where $`Re_p`$ (Computed params)
 is small; when you use it, compare against Ergun before trusting the result.
-Where the inertial term is negligible the two should agree closely, and
-where they do not, that disagreement is the answer.
+Where the inertial term is negligible the two agree closely; a significant
+difference shows that the inertial term matters for your case.
 
 ## Numerics
 
-- **Discretisation:** finite volume, $`N`$ cells, WENO reconstruction at cell faces.
+- **Discretisation:** finite volume, $`N`$ cells, WENO reconstruction at cell faces,
+  upwinded by the sign of the local face velocity. Where $`v_{j+1/2}\ge0`$ the
+  face value is $`W(u_{j-1},u_j,u_{j+1})`$ as usual; where the flow reverses it is
+  the mirrored $`W(u_{j+2},u_{j+1},u_j)`$. Some runs briefly reverse the flow near
+  the start, and direction-aware upwinding keeps such runs fast and stable.
+  Where the flow never reverses, the result is identical to forward-only WENO.
 - **System:** $`6N`$ coupled ODEs.
 - **Integrator:** SUNDIALS CVODE (implicit BDF) through `scikit-sundae`, with a
   sparse SuperLU_MT linear solver and an explicitly supplied Jacobian sparsity
@@ -134,22 +140,32 @@ where they do not, that disagreement is the answer.
 The finite-volume scheme is conservative: what leaves one cell enters the next,
 so moles are conserved at any cell count, and the mole-conservation check
 measures the time integration rather than the discretisation. The default is
-$`N=30`$.
+$`N=30`$. It is not grid-converged for the front shape: on the default column
+$`t_{5\%}`$ comes out 2–3 % earlier than at $`N=150`$ (numerical dispersion), while
+$`t_{50\%}`$ moves by about 1 %. Use a finer grid when fitting to measurements.
+
+On a coarse grid the outlet flow also shows a small periodic ripple before
+breakthrough, with a period equal to the time the front takes to cross one cell:
+each cell takes up most of its adsorbate, and releases its heat, as the front
+passes through it. On the default case the ripple is about 1.3 % of the flow at
+$`N=30`$, 0.7 % at $`N=60`$ and 0.3 % at $`N=100`$; solver tolerance has no effect
+on it. It does not affect breakthrough times or the mass balance.
 
 ## How results are checked
 
-The engine ships with a self-test covering 120 checks — isotherm limiting
-behaviour, IAST consistency, heat-of-adsorption signs, dimensionless group
-formation, mass and energy closure, enumeration integrity. All 120 pass for the
-published build.
+The engine includes a built-in self-test of 139 checks covering isotherm
+limiting behaviour, IAST consistency, heat-of-adsorption signs, dimensionless
+group formation, and mass and energy closure; all pass for every published
+build.
 
-Beyond that, every run reports two checks. The loading the bed accumulated is set
+In addition, every run reports two checks. The loading the bed accumulated is set
 against the mixture equilibrium loading the isotherm gives at feed conditions,
 and, separately, the integrated inlet-minus-outlet flow is set against the
-change in bed inventory, per component. A discretisation or integration mistake
-has to move both by the same amount to go unnoticed. It is a consistency check
-on the numerics, not a check that the model is right for your system.
+change in bed inventory, per component. A discretisation or integration error
+would have to shift both by the same amount to go unnoticed. These are
+consistency checks on the numerics; they do not establish that the model is
+appropriate for your system.
 
 The default Zeolite 13X case uses the isotherm parameters measured by Wilkins &
 Rajendran (2019). To compare a run against a measurement, load the data through
-**Experimental Validation**; the app reports RMSE, MAE and R².
+**Experimental validation**; the app reports RMSE, MAE and R².

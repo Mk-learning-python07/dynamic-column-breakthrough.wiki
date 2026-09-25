@@ -1,7 +1,7 @@
 # Isotherm models and mixture equilibrium
 
-Thirteen pure-component models, assignable independently to each component. The
-equations below are as implemented, not textbook restatements.
+Thirteen pure-component models are available, assignable independently to each
+component. The equations below are exactly as implemented.
 
 Two quantities matter for every model: the loading $`q(P,T)`$, and the **reduced
 spreading pressure** $`\psi(P,T)=\int_0^P \frac{q}{P'}\,\mathrm{d}P'`$, which is
@@ -51,8 +51,8 @@ integral is $`q`$ at that point. Checked against adaptive quadrature, the
 worst relative error is about $`10^{-6}`$ over $`t\in[0.35,0.9]`$, $`b\in[10^{-6},5]`$
 and $`P`$ up to 5 bar.
 
-The uniform-grid scheme used before `2026.09v3` was 1 % wrong at 1 bar and 2.5 %
-at 2 bar, and because IAST equates spreading pressures that error propagated
+Versions before `2026.09v3` used a uniform grid, which was in error by 1 % at
+1 bar and 2.5 % at 2 bar; because IAST equates spreading pressures, that error propagated
 into every mixture loading involving Toth — the Activated Carbon preset among
 them. A Toth/Toth pair remains the slowest combination the solver handles.
 
@@ -141,11 +141,15 @@ bypassed and the run reduces to single-component behaviour.
 
 ## Mixture equilibrium
 
-- **IAST** (Myers & Prausnitz) by default. Works with any of the thirteen models
-  and is solved by a vectorised reduced-spreading-pressure iteration.
+- **IAST** (Myers & Prausnitz). Works with any of the thirteen models and is
+  solved by a vectorised reduced-spreading-pressure iteration. The default for
+  every preset except Zeolite 13X.
 - **Extended-Langmuir competitive** mixing, available for SSL and DSL only.
   Non-iterative, and it can differ noticeably from IAST for the weaker-adsorbing
-  component, particularly when the two isotherm shapes differ.
+  component, particularly when the two isotherm shapes differ. The Zeolite 13X
+  preset uses it: its DSL constants share one pair of site capacities across both
+  gases. At zero partial pressure a component's loading is exactly zero, as in
+  IAST.
 
 IAST is bypassed automatically when either component's saturation capacity is
 effectively zero.
@@ -155,7 +159,7 @@ effectively zero.
 Every model's $`\psi`$ must differentiate back to its own $`q`$ — the Gibbs
 adsorption isotherm, $`\mathrm{d}\psi/\mathrm{d}P=q/P`$. Because IAST equates
 spreading pressures, a $`\psi`$ inconsistent with its $`q`$ silently biases every
-mixture loading without any obvious symptom. `python bt_engine.py --verify`
+mixture loading without any obvious symptom. The engine's built-in self-test
 asserts this for all thirteen models at three pressures: the twelve closed-form
 models agree to about $`10^{-11}`$, and Toth to $`10^{-6}`$, limited by its
 quadrature.

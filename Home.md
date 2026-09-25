@@ -1,38 +1,38 @@
-# Dynamic Column Breakthrough Simulator — documentation
+# Dynamic Column Breakthrough Simulator — Documentation
 
-Full documentation for the simulator: a desktop application that simulates
-two-component, non-isothermal breakthrough in a packed adsorption column.
+The Dynamic Column Breakthrough Simulator is a desktop application for modelling
+two-component, non-isothermal breakthrough in a packed adsorption column. This
+wiki is its complete reference, from first launch to the governing equations.
 
 [**Download the latest release**](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/releases/latest)
-for Windows or Linux. The
-[README](https://github.com/Mk-learning-python07/dynamic-column-breakthrough)
-covers installing and running it; everything else is here.
+for Windows or Linux. Installation and first launch are covered in the
+[README](https://github.com/Mk-learning-python07/dynamic-column-breakthrough).
 
-## Start here
+## Getting started
 
-| Page | What is in it |
+| Page | Contents |
 |---|---|
-| **[Using the App](Using-the-App)** | Quick start, every tab, saving cases, exporting reports, overlaying your own data |
-| **[Troubleshooting](Troubleshooting)** | Windows SmartScreen and antivirus, Linux extraction and glibc, verifying your download, startup failures, where the log is |
+| **[Using the App](Using-the-App)** | Quick start, a guide to every tab, saving cases, exporting reports and overlaying experimental data |
+| **[Troubleshooting](Troubleshooting)** | Windows SmartScreen and antivirus, Linux extraction and glibc, download verification, startup diagnostics and log locations |
 
-## The science
+## Scientific basis
 
-| Page | What is in it |
+| Page | Contents |
 |---|---|
-| **[The Model](The-Model)** | Governing equations as implemented, dimensionless groups, momentum balance, numerics, how results are checked |
-| **[Isotherm Models](Isotherm-Models)** | All thirteen pure-component models, IAST and extended-Langmuir mixture equilibrium |
-| **[Mass Transfer](Mass-Transfer)** | LDF formulation, resistances in series, the five selectable modes |
-| **[Adsorbent Presets](Adsorbent-Presets)** | The five presets and exactly which paper each property came from |
-| **[Limitations](Limitations)** | What the tool does not model. Read before quoting a number from it |
+| **[The Model](The-Model)** | Governing equations as implemented, dimensionless groups, momentum balance, numerical method and verification |
+| **[Isotherm Models](Isotherm-Models)** | Thirteen pure-component models, with IAST and extended-Langmuir mixture equilibrium |
+| **[Mass Transfer](Mass-Transfer)** | Linear-driving-force formulation, resistances in series and the five selectable modes |
+| **[Adsorbent Presets](Adsorbent-Presets)** | The five presets and the published source of every property |
+| **[Limitations](Limitations)** | The scope of the model; please read before quoting results |
 
-## Practical
+## Reference
 
-| Page | What is in it |
+| Page | Contents |
 |---|---|
-| **[Privacy and Security](Privacy-and-Security)** | What the program does and does not do on your machine, the one optional network request, source-code availability |
-| **[References](References)** | Every source, and how to cite the tool |
+| **[Privacy and Security](Privacy-and-Security)** | What the application does on your machine, its single optional network request, and source-code availability |
+| **[References](References)** | All sources, and how to cite the simulator |
 
 ---
 
-Questions and bug reports:
-[open an issue](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/issues).
+Questions and bug reports are welcome via
+[GitHub issues](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/issues).

@@ -2,7 +2,7 @@
 
 ## How to cite
 
-> Anand, M. (2026). *Dynamic Column Breakthrough Simulator* (Version 2026.09v3)
+> Anand, M. (2026). *Dynamic Column Breakthrough Simulator* (Version 2026.09v4)
 > [Computer software]. https://github.com/Mk-learning-python07/dynamic-column-breakthrough
 
 Please also cite the underlying sources for whichever preset and theory your
@@ -20,7 +20,7 @@ Every entry follows APA 7th edition. "Accessed" is the date the entry was last c
 |---|---|---|
 | Ruthven, D. M. (1984). *Principles of adsorption and adsorption processes*. Wiley. | Column mass/energy/momentum balances; all 'Ruthven Eq.' numbers; default axial dispersion D_L = 0.7D_m + 0.5v_0d_p (Eq 7.6) and Eqs 7.8/7.10; Knudsen + Bosanquet; LDF validity 1>β>0.5 | 2026-09-22 |
 | Wilkins, N. S., Rajendran, A., & Farooq, S. (2021). Dynamic column breakthrough experiments for measurement of adsorption equilibrium and kinetics. *Adsorption, 27*(3), 397–422. https://doi.org/10.1007/s10450-020-00269-6 | DCB framing; compilation of the thermal Reality Check correlations (Eqs 25–28) | 2026-09-22 |
-| Wilkins, N. S., Sawada, J. A., & Rajendran, A. (2022). Quantitative microscale dynamic column breakthrough apparatus for measurement of unary and binary adsorption equilibria on milligram quantities of adsorbents. *Industrial & Engineering Chemistry Research, 61*(20), 7032–7051. https://doi.org/10.1021/acs.iecr.2c00115 | Measured q* mass balance in Experimental Validation | 2026-09-22 |
+| Wilkins, N. S., Sawada, J. A., & Rajendran, A. (2022). Quantitative microscale dynamic column breakthrough apparatus for measurement of unary and binary adsorption equilibria on milligram quantities of adsorbents. *Industrial & Engineering Chemistry Research, 61*(20), 7032–7051. https://doi.org/10.1021/acs.iecr.2c00115 | Measured q* mass balance in Experimental validation | 2026-09-22 |
 
 ### Correlations and mixture equilibrium
 
@@ -34,7 +34,7 @@ Every entry follows APA 7th edition. "Accessed" is the date the entry was last c
 | Wicke, E. (1973). Bedeutung der molekularen Diffusion für chromatographische Verfahren [Significance of molecular diffusion for chromatographic processes]. *Berichte der Bunsengesellschaft für physikalische Chemie, 77*(3), 160–171. https://doi.org/10.1002/bbpc.19730770305 | Wicke axial dispersion option, γ1 = 0.45 + 0.55ε (Ruthven Eq 7.8) | 2026-09-23 |
 | Fuller, E. N., Schettler, P. D., & Giddings, J. C. (1966). A new method for prediction of binary gas-phase diffusion coefficients. *Industrial & Engineering Chemistry, 58*(5), 18–27. https://doi.org/10.1021/ie50677a007 | Molecular diffusivity D_m | 2026-09-22 |
 | Ergun, S. (1952). Fluid flow through packed columns. *Chemical Engineering Progress, 48*(2), 89–94. | Pressure drop (momentum balance) | 2026-09-22 |
-| Wen, C. Y., & Yu, Y. H. (1966). A generalized method for predicting the minimum fluidization velocity. *AIChE Journal, 12*(3), 610–612. https://doi.org/10.1002/aic.690120343 | u_mf and fluidization margin (Computed Params) | 2026-09-22 |
+| Wen, C. Y., & Yu, Y. H. (1966). A generalized method for predicting the minimum fluidization velocity. *AIChE Journal, 12*(3), 610–612. https://doi.org/10.1002/aic.690120343 | u_mf and fluidization margin (Computed params) | 2026-09-22 |
 | Leva, M., & Grummer, M. (1948). Heat transfer to gases through packed tubes: Effect of particle characteristics. *Industrial & Engineering Chemistry, 40*(3), 415–419. | h_in in thermal Reality Check (Eq 27) | — |
 | Yagi, S., & Kunii, D. (1957). Studies on effective thermal conductivities in packed beds. *AIChE Journal, 3*(3), 373–381. https://doi.org/10.1002/aic.690030317 | k_z in thermal Reality Check (Eq 28) | 2026-09-22 |
 | Sieder, E. N., & Tate, G. E. (1936). Heat transfer and pressure drop of liquids in tubes. *Industrial & Engineering Chemistry, 28*(12), 1429–1435. https://doi.org/10.1021/ie50324a027 | External wall coefficient h_out = 0.027 Re^0.8 Pr^1/3 in the thermal Reality Check (Eq 26) | 2026-09-22 |

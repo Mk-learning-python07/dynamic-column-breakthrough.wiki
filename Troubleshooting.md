@@ -3,21 +3,23 @@
 ## Windows
 
 **"Windows protected your PC" on first run.**
-Expected. The build is unsigned — a code-signing certificate is a recurring cost
-that has not been taken on for a free tool. Click **More info → Run anyway**.
-Signing proves who published a file; it cannot prove a file is safe. The SHA-256
-fingerprint gives you the same integrity guarantee for free, so verify that
-instead.
+This is expected: the build is not code-signed, as a signing certificate is a
+recurring cost not yet justified for a free tool. Click **More info → Run
+anyway**. Signing establishes who published a file, not that the file is safe;
+the published SHA-256 fingerprint provides the same integrity guarantee, so
+please verify that instead.
 
 **Antivirus flags the download.**
-It may. PyInstaller single-file executables unpack themselves at runtime, which
-structurally resembles a packed dropper, and a newly published file has no
-reputation yet. UPX compression is explicitly disabled and full version
-information is embedded to reduce this. Verify the SHA-256, then report it to
-your vendor as a false positive — and please say which scanner, it is useful.
+This can happen. PyInstaller single-file executables unpack themselves at
+runtime, which structurally resembles a packed dropper, and a newly published
+file has no reputation yet. UPX compression is disabled and full version
+information is embedded to minimise this. Verify the SHA-256, then report the
+detection to your vendor as a false positive; it also helps to mention in an
+issue which scanner flagged it.
 
 **The icon looks generic in Explorer.**
-Windows icon cache, not the build; the icon is embedded at seven sizes. Run
+This is the Windows icon cache rather than the build; the icon is embedded at
+seven sizes. Run
 `ie4uinit.exe -show`, or copy the file to a new name to confirm. A fresh
 download never shows this.
 
@@ -72,8 +74,12 @@ isotherms without assuming a Langmuir form. Presets carrying such a model
 change the model by hand the pre-flight check refuses the run and names the two
 ways out.
 
+**A run took many minutes or stopped early.**
+Solver robustness on demanding cases was substantially improved in
+`2026.09v4`; please update to the latest release.
+
 **The breakthrough is a vertical line against the left-hand axis.**
-The run is correct, the window is too long. A weakly adsorbing bed saturates far
+The run is correct; the simulated time window is simply too long. A weakly adsorbing bed saturates far
 sooner than a strong one: Activated Carbon at 0.24 bar CO₂ reaches equilibrium
 breakthrough in about 30 s against Zeolite 13X's 150 s, so the 12000 s default
 squeezes the whole front into the first fraction of a percent of the axis. The
@@ -95,7 +101,7 @@ afterwards. On the default Zeolite 13X case the fallback reproduces CVODE to
 error moving from 0.2129 % to 0.2138 %. Across adsorption and desorption, both
 presets and `N_grid` 30 and 60, the worst disagreement is 0.009 % of feed and
 0.007 K. The test suite re-checks these on every build. The integrator used is
-named in **Computed Params**, the exported report, and the log
+named in **Computed params**, the exported report, and the log
 (`[run_case] solver -- used=...`).
 
 `BT_SOLVER=cvode` disables the fallback, `BT_SOLVER=scipy` skips CVODE, and
