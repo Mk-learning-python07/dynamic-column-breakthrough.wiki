@@ -143,13 +143,27 @@ bypassed and the run reduces to single-component behaviour.
 
 - **IAST** (Myers & Prausnitz). Works with any of the thirteen models and is
   solved by a vectorised reduced-spreading-pressure iteration. The default for
-  every preset except Zeolite 13X.
+  every preset except Zeolite 13X and CALF-20.
 - **Extended-Langmuir competitive** mixing, available for SSL and DSL only.
   Non-iterative, and it can differ noticeably from IAST for the weaker-adsorbing
   component, particularly when the two isotherm shapes differ. The Zeolite 13X
-  preset uses it: its DSL constants share one pair of site capacities across both
-  gases. At zero partial pressure a component's loading is exactly zero, as in
+  preset uses it, since its DSL constants share one pair of site capacities across
+  both gases, and so does CALF-20, following its source paper. At zero partial pressure a component's loading is exactly zero, as in
   IAST.
+
+  For two dual-site components each site competes only with the same-numbered
+  site of the other gas:
+
+  ```math
+  q_i^{\ast}=\frac{q_{sb,i}\,b_iP_i}{1+b_1P_1+b_2P_2}+\frac{q_{sd,i}\,d_iP_i}{1+d_1P_1+d_2P_2},\qquad P_i=y_iP
+  ```
+
+  so the mixture prediction depends on which fitted site is labelled 1, even
+  though swapping them leaves each pure isotherm unchanged. A single-site
+  component competes on site 1 only. The rule is thermodynamically consistent
+  only when competing sites have equal saturation capacities. The exported
+  report shows these equations for the run, checks the capacities with their
+  values, and gives both loadings and the selectivity at feed.
 
 IAST is bypassed automatically when either component's saturation capacity is
 effectively zero.

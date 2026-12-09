@@ -1,10 +1,12 @@
 # Dynamic Column Breakthrough Simulator — Documentation
 
-The Dynamic Column Breakthrough Simulator is a desktop application for modelling
-two-component, non-isothermal breakthrough in a packed adsorption column. This
-wiki is its complete reference, from first launch to the governing equations.
+The Dynamic Column Breakthrough Simulator models two-component, non-isothermal
+breakthrough in a packed adsorption column. It runs in your web browser or as a
+desktop app, with the same engine and the same results in both. This wiki is its
+complete reference, from first launch to the governing equations.
 
-[**Download the latest release**](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/releases/latest)
+[**Open the web version**](https://mk-learning-python07.github.io/dynamic-column-breakthrough/) — nothing to install — or
+[**download the desktop app**](https://github.com/Mk-learning-python07/dynamic-column-breakthrough/releases/latest)
 for Windows or Linux. Installation and first launch are covered in the
 [README](https://github.com/Mk-learning-python07/dynamic-column-breakthrough).
 
@@ -13,7 +15,7 @@ for Windows or Linux. Installation and first launch are covered in the
 | Page | Contents |
 |---|---|
 | **[Using the App](Using-the-App)** | Quick start, a guide to every tab, saving cases, exporting reports and overlaying experimental data |
-| **[Troubleshooting](Troubleshooting)** | Windows SmartScreen and antivirus, Linux extraction and glibc, download verification, startup diagnostics and log locations |
+| **[Troubleshooting](Troubleshooting)** | The web version, Windows SmartScreen and antivirus, Linux extraction and glibc, solver warnings, download verification, startup diagnostics and log locations |
 
 ## Scientific basis
 
@@ -29,7 +31,7 @@ for Windows or Linux. Installation and first launch are covered in the
 
 | Page | Contents |
 |---|---|
-| **[Privacy and Security](Privacy-and-Security)** | What the application does on your machine, its single optional network request, and source-code availability |
+| **[Privacy and Security](Privacy-and-Security)** | What the web version and the desktop app do on your machine, the desktop app's single optional network request, and source-code availability |
 | **[References](References)** | All sources, and how to cite the simulator |
 
 ---

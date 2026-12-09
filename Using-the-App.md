@@ -12,8 +12,9 @@
    editable reference temperature and pressure), LPM, mL/min, m³/h, mol/s or
    mmol/min, or directly as the interstitial velocity $`v_0`$; the Flow card
    shows the SLPM equivalent and the resulting $`v_0`$.
-4. The solve runs in a separate Python process, so the page stays responsive —
-   edit fields while it works, or click **✕ Cancel** to stop it.
+4. The solve runs in the background — a separate process in the desktop app, a
+   background thread in the web version — so the page stays responsive: edit
+   fields while it works, or click **✕ Cancel** to stop it.
 5. When it finishes the **Results** page opens. Read the **Charts**,
    **Mass balance**, **Computed params** and **Raw data** tabs.
 
@@ -107,13 +108,44 @@ build a library of validation cases; the **Case library** tab also keeps a
 quick-access copy in the browser.
 
 **Export Report** (Case menu). Produces a formatted document — operating conditions,
-isotherm and mass-transfer setup, mass balance, IAST check, governing equations,
+isotherm setup with a *Binary equilibrium* block that names the mixing rule the
+run used and gives its equations, mass-transfer setup, mass balance, the
+equilibrium check, governing equations,
 embedded chart images with an automatic reading of each figure, and full
 citations — which opens in a new tab. Use the browser's Print dialog to save it
 as PDF.
 
-**Logs.** A timestamped record of the run. An advanced view shows the full
-backend output for diagnosis.
+**Logs.** A timestamped record of the run, including the engine that solved it
+and any warnings. An advanced view shows the full engine output for diagnosis.
+
+**Warnings.** Some inputs are legal but hard for the solver or the checks. The
+app tells you, as a notification and in the Logs tab, and keeps the note with
+the saved case. The most important is the **low pressure drop** warning, given
+before the run when the pressure drop between neighbouring grid cells is smaller
+than the solver can resolve; it names the inputs that raise it (a higher feed
+flow, smaller particles or a longer column). **Computed params** lists the bed
+pressure drop at feed for every run. The column outlet is held at $`P_{feed}`$;
+the inlet sits above it by that pressure drop.
+
+## The web version
+
+The [web version](https://mk-learning-python07.github.io/dynamic-column-breakthrough/) is the same application: the same inputs,
+presets, charts, tabs, exports and validation upload, solved by the same engine
+compiled to WebAssembly. A few things follow from running in a browser tab:
+
+- **Saving.** *Save case*, CSV exports and chart images are downloads, so they go
+  to your browser's download folder. The **Case library** tab keeps its
+  quick-access copies in the browser's own storage on your computer; clearing
+  your browser data removes them, so keep the downloaded `.json` files as your
+  real library.
+- **Loading.** *Load case* and the validation upload read a file you pick; the
+  file stays on your computer.
+- **Connection.** The page needs the internet to open. Once open, runs need no
+  connection.
+- **Updates.** There is no update check: the page is always the latest version.
+  The **Desktop app** button in the header opens the download page.
+- **Logs.** The Logs tab shows the engine's output for the session; it is not
+  written to a file.
 
 ## Experimental validation
 

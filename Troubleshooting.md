@@ -1,5 +1,28 @@
 # Troubleshooting
 
+## Web version
+
+**The page does not load, or stays blank.**
+Use a current Chrome, Edge, Firefox or Safari (2023 or later): the engine needs
+WebAssembly and module workers. Content blockers that block scripts on
+`github.io` stop it too. If a previous version is cached, reload with
+**Ctrl + Shift + R** (**Cmd + Shift + R** on a Mac).
+
+**I saved the HTML page and opened the file, and nothing runs.**
+Browsers do not start the engine from a file opened from disk. Use the
+[web address](https://mk-learning-python07.github.io/dynamic-column-breakthrough/), or the desktop app for offline use.
+
+**My case library is empty.**
+The library lives in the browser's own storage, per browser and per computer,
+and clearing browsing data removes it. The `.json` files you saved with
+**Save case** are unaffected: load them with **Load case**.
+
+**A run is slower than expected.**
+The web engine runs at nearly desktop speed, but a laptop on battery saver, or
+a browser tab in the background, can be throttled. Keep the tab in front while
+it runs. **Stop** ends a run at once.
+
+
 ## Windows
 
 **"Windows protected your PC" on first run.**
@@ -52,8 +75,8 @@ Read the log. It is written to `logs/app.log`:
 | Linux | in the extracted folder, beside `run-breakthrough-simulator.sh`, falling back to `~/.local/state/BreakthroughSimulator` |
 
 The first line of every run records the exact environment — Python, NumPy,
-SciPy, scikit-sundae, BLAS and the thread limits — and each solve appends its
-CVODE statistics. Include those lines when reporting a problem. The same text is
+SciPy, scikit-sundae, BLAS, the thread limits and the engine (`engine=C`) — and
+each solve appends its CVODE statistics. Include those lines when reporting a problem. The same text is
 visible in the app under **Advanced Logs**.
 
 **"N solves are already running or queued (limit 6)."**
@@ -75,8 +98,29 @@ change the model by hand the pre-flight check refuses the run and names the two
 ways out.
 
 **A run took many minutes or stopped early.**
-Solver robustness on demanding cases was substantially improved in
-`2026.09v4`; please update to the latest release.
+Solver robustness was improved again in `2026.09v5`, and the engine is 7–31×
+faster; please update to the latest release.
+
+**"Low pressure drop" or "Very low pressure drop".**
+The pressure drop between neighbouring grid cells is below what the solver can
+resolve (about $`10^{-6}`$ of the pressure), so the gas velocities become
+numerical noise and the solver can stall. *Low* means the run may be slow;
+*very low* (below $`10^{-7}`$) means it is likely to stall or fail. Raise the
+pressure drop: a higher feed flow, smaller particles or a longer column. A
+higher feed pressure does not help, because it lowers the relative drop. The
+bed pressure drop at feed is listed in **Computed params** for every run.
+
+**"Mass balance check not meaningful for this run".**
+The bed took up so little of what flowed through it that the closure error,
+relative to that small uptake, reads several percent although the absolute
+residual is within the accuracy of integrating the flows. The run is fine; a
+longer run, or a feed the bed retains more strongly, gives a meaningful check.
+
+**"y1 went to … (below −1e-05)".**
+The computed outlet mole fraction went measurably negative somewhere. Values
+between −0.00001 and 0 are rounding and are reported as 0; this message means
+the solution was further off than that, so treat the run with suspicion and
+try a finer grid or check the inputs.
 
 **The breakthrough is a vertical line against the left-hand axis.**
 The run is correct; the simulated time window is simply too long. A weakly adsorbing bed saturates far
@@ -87,8 +131,10 @@ suggestion under $`t_{run}`$ gives the range worth using, and now also warns whe
 the value is more than 100× the equilibrium breakthrough time.
 
 **"This run was finished by the FALLBACK solver."**
-Not a fault; read the mass balance before using the result. Every run starts on
-**SUNDIALS CVODE**, the only one of the three integrators that enforces the
+Only with the Python engine (`BT_ENGINE=py`, desktop app); the default C engine
+has no fallback, because its own stall recovery covers the cases the fallback
+used to rescue. Not a fault; read the mass balance before using the result.
+With the Python engine every run starts on **SUNDIALS CVODE**, the only one of the three integrators that enforces the
 non-negativity constraints and the one every validated case was produced with.
 If CVODE does not converge, the same right-hand side is passed to **SciPy
 LSODA**, then **SciPy BDF**. LSODA goes first because BDF cannot clear the inlet
@@ -108,7 +154,12 @@ named in **Computed params**, the exported report, and the log
 `BT_FALLBACK_BUDGET` (default 420 s) caps the total time the fallbacks may take.
 
 **A solve fails with "Solve failed: Every available solver failed on this case".**
-All three integrators refused it. The response carries the full run configuration — isotherm models and basis,
+The C engine's CVODE, with its restart at a lower order, could not complete the
+run (with `BT_ENGINE=py`, all three of the Python engine's integrators refused
+it). If the message ends with a *low pressure drop* note, that is the cause;
+change the inputs it names. Otherwise, in the desktop app, the Python engine is
+worth one try: start the app with `BT_ENGINE=py` set (Windows: `set
+BT_ENGINE=py` in a command window, then start the `.exe` from it). The response carries the full run configuration — isotherm models and basis,
 heat-of-adsorption mode, mass-transfer mode, momentum equation, gas pair, feed
 condition — and the same line is written to the log as `[simulate] config --`.
 Quote it when reporting the problem; the preset name alone does not identify a
@@ -117,8 +168,9 @@ order: shorten `t_run`; check that the isotherm parameters suit the temperature
 and pressure you are running at, since a set fitted far from those conditions
 can put the bed somewhere the model cannot follow.
 
-**A solve stops with "Solve did not finish within 900s".**
-The wall-clock limit per solve. Shorten `t_run`, which sets how much is
+**A solve stops with "Solve did not finish within 900s", or on its memory budget.**
+The limits per solve are 900 s of wall-clock time and 200 MB of recorded
+solution. Shorten `t_run`, which sets how much is
 simulated. A run that reaches the limit is usually stiff rather than long — the
 log's `njev` count rising against `nfev` is the sign — and the stiffness comes
 from the physics of the case.
@@ -153,9 +205,9 @@ Windows line endings in the script, not a missing interpreter. `sed -i 's/\r$//'
 run-breakthrough-simulator.sh`.
 
 **`GLIBC_2.XX not found`.**
-The build is compiled against the glibc of its build distribution. A newer
-distribution runs it; an older one cannot. The release notes state which
-distribution each build came from.
+The Linux build needs glibc 2.28 or newer: Ubuntu 20.04, Debian 10,
+RHEL / Rocky / AlmaLinux 8, Fedora 29 and later. `ldd --version` shows yours.
+On an older distribution, use the web version.
 
 **Nothing happens, or the binary is not found.**
 The download is a folder, not a single file. The launcher needs
@@ -192,11 +244,12 @@ before running:
 
 ```
 certutil -hashfile BreakthroughSimulator-windows.exe SHA256      Windows
-sha256sum -c SHA256SUMS                                          Linux
+sha256sum -c SHA256SUMS --ignore-missing                         Linux
 ```
 
 Compare the result with the line for your file in `SHA256SUMS`. They must match
 exactly. If they do not, the file is not the one that was published — delete it.
 
-Each release also ships `requirements-lock.txt`, the exact library versions that
-build was compiled from.
+Each release also ships `requirements-lock.txt` (Windows) and
+`requirements-lock-linux.txt`, the exact library versions each build was made
+from.

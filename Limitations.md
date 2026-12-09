@@ -27,9 +27,9 @@ below before quoting results.
   $`\beta`$ the breakthrough *time* and capacity remain reliable, while the front
   *width* carries the greater uncertainty, because a linear driving force
   represents a self-sharpening front as somewhat too broad.
-- **Platforms.** Builds are provided for Windows and Linux. A macOS build is
-  planned for a future release; because the engine source is not yet published,
-  running from source is not currently an option.
+- **Platforms.** The web version runs in any current browser, including on
+  macOS and ChromeOS. Desktop builds are provided for Windows and for Linux
+  (x86_64, glibc 2.28 or newer); there is no macOS desktop build.
 - **No bundled worked examples.** Presets supply isotherm parameters and, for
   three of the five, bed properties; complete validated scenarios are not
   included.

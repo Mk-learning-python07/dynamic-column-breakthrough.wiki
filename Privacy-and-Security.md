@@ -1,11 +1,27 @@
 # Privacy and security
 
-The application runs a local Python backend bound exclusively to `127.0.0.1`, so
-it cannot be reached from your network or the internet. There are no accounts,
+Both versions do all their work on your computer. There are no accounts,
 analytics or tracking, and no information about you or your simulations leaves
 your machine.
 
-## The single optional network request
+## The web version
+
+The [web version](https://mk-learning-python07.github.io/dynamic-column-breakthrough/) is a set of static files served by GitHub
+Pages over HTTPS. Opening it downloads those files, so GitHub sees your IP
+address, as with any website, and keeps it under its own privacy policy. Those file requests, all to GitHub Pages,
+are the only requests the page makes. After that every calculation runs inside the
+browser tab: there is no server behind the page, so your inputs, data files and
+results have nowhere to be sent. Saved files are downloads to your computer; the
+case library, theme and unit choices are kept in your browser's local storage.
+The page runs in the browser's sandbox: it reads only the files you pick, and it
+has no update check.
+
+## The desktop app
+
+The desktop app runs a local backend bound exclusively to `127.0.0.1`, so it
+cannot be reached from your network or the internet.
+
+### The single optional network request
 
 If, and only if, you enable update checks, the application asks
 `api.github.com` once a week for the latest published version number, so that it
@@ -32,19 +48,16 @@ of release notes.
 
 ## Source code
 
-The source code will be published once the underlying work has been written up;
-until then, releases are distributed as binaries. This is a matter of timing
-rather than concealment, and the following remain independently verifiable in
-the meantime:
+The complete source is published in the
+[repository](https://github.com/Mk-learning-python07/dynamic-column-breakthrough)
+under the MIT License: the Python and C engines, the web version, the interface,
+the tests and the build scripts. The following can also be checked without
+reading any code:
 
 - **SHA-256 fingerprints** confirm that the file you received is exactly the
   file that was published.
-- **`requirements-lock.txt`** records the exact library versions from which each
-  build was produced.
-- **Network behaviour** can be confirmed with any network monitor: no
-  connections at all unless update checks are enabled, and a single weekly
-  request to `api.github.com` if they are.
-
-If you need access to the source before publication, for example for a review,
-an audit or an institutional requirement, please open an issue. Such requests
-are welcome and will be answered.
+- **`requirements-lock.txt`** and **`requirements-lock-linux.txt`** record the
+  exact library versions each build was produced from.
+- **Network behaviour** can be confirmed with any network monitor: the desktop
+  app makes no connections at all unless update checks are enabled, and a single
+  weekly request to `api.github.com` if they are.

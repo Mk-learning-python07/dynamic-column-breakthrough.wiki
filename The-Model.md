@@ -117,6 +117,12 @@ for millimetre pellets.
 Ergun by default — viscous (Blake–Kozeny) plus inertial (Burke–Plummer). The
 inertial term can be switched off to give pure Darcy, $`v = -A^{-1}\partial P/\partial Z`$.
 
+The column outlet is held at $`P_{feed}`$, so the inlet pressure sits above it by
+the bed pressure drop, reported in Computed params. When that drop is very
+small — below about $`10^{-6}`$ of the pressure between neighbouring grid
+cells — the velocities become too small for the solver to resolve and a run can
+stall; the app warns before the run and names the inputs that raise it.
+
 **Ergun is the default.** Darcy is appropriate where $`Re_p`$ (Computed params)
 is small; when you use it, compare against Ergun before trusting the result.
 Where the inertial term is negligible the two agree closely; a significant
@@ -131,11 +137,29 @@ difference shows that the inertial term matters for your case.
   the start, and direction-aware upwinding keeps such runs fast and stable.
   Where the flow never reverses, the result is identical to forward-only WENO.
 - **System:** $`6N`$ coupled ODEs.
-- **Integrator:** SUNDIALS CVODE (implicit BDF) through `scikit-sundae`, with a
-  sparse SuperLU_MT linear solver and an explicitly supplied Jacobian sparsity
-  pattern.
-- **Limits enforced by the backend:** $`N_{grid} \in [5, 100]`$,
-  $`t_{run} \in [1, 10^6]`$ s, two concurrent solves, 900 s wall-clock cap per solve.
+- **Integrator:** SUNDIALS CVODE (implicit BDF, variable order up to 5), in a
+  compiled C engine with a banded LU linear solver (cells ordered so the
+  Jacobian is banded, half-bandwidth 17) and stability-limit detection, which
+  lowers the order where a grid-scale oscillation would otherwise build up. If
+  a run advances less than 0.1 % of its length in 5000 steps, CVODE is
+  restarted from the current state with the order capped at 4; the time is
+  reported in the log. The same engine runs in the desktop app and, compiled to
+  WebAssembly, in the browser.
+- **Python engine:** the earlier implementation of the same equations (CVODE
+  through `scikit-sundae` with SuperLU_MT, and SciPy LSODA then BDF as
+  fallbacks) remains in the desktop app, selected with `BT_ENGINE=py`. The two
+  engines agree to the solver's own run-to-run scatter, and both pass the same
+  self-test.
+- **Negative mole fractions in trial steps:** the solver's Newton iterations can
+  try a slightly negative $`y_1`$ just ahead of a front. The equilibrium loading
+  is continued smoothly there (point reflection, $`q(-a)=2q(0)-q(a)`$ for
+  $`a<10^{-5}`$, then linear) instead of being clipped, which would leave a kink
+  the Newton iteration cannot converge through. Reported values of $`y_1`$
+  between $`-10^{-5}`$ and 0 are set to 0; anything lower is reported as computed
+  and flagged.
+- **Limits:** $`N_{grid} \in [5, 100]`$, $`t_{run} \in [1, 10^6]`$ s, 900 s
+  wall-clock time and 200 MB of recorded solution per solve; the desktop app
+  runs two solves at once.
 
 The finite-volume scheme is conservative: what leaves one cell enters the next,
 so moles are conserved at any cell count, and the mole-conservation check
@@ -153,10 +177,10 @@ on it. It does not affect breakthrough times or the mass balance.
 
 ## How results are checked
 
-The engine includes a built-in self-test of 139 checks covering isotherm
+The engine includes a built-in self-test of 144 checks covering isotherm
 limiting behaviour, IAST consistency, heat-of-adsorption signs, dimensionless
-group formation, and mass and energy closure; all pass for every published
-build.
+group formation, and mass and energy closure; all pass, on both engines, for
+every published build.
 
 In addition, every run reports two checks. The loading the bed accumulated is set
 against the mixture equilibrium loading the isotherm gives at feed conditions,
